@@ -10,6 +10,7 @@ const KINDS = [
   { key: "mall", label: "🏬 Malls" },
   { key: "shop", label: "🏷 Shops" },
   { key: "reel-spot", label: "📸 Reel spots" },
+  { key: "event", label: "🎄 December pop-ups" },
 ];
 
 export default function ShoppingGuide({ places, meta }) {
@@ -27,7 +28,7 @@ export default function ShoppingGuide({ places, meta }) {
     if (kind !== "all" && p.kind !== kind) return false;
     if (tag !== "all" && !p.goodFor.includes(tag)) return false;
     if (q.trim()) {
-      const hay = `${p.name} ${p.area} ${p.goodFor.join(" ")} ${p.why}`.toLowerCase();
+      const hay = `${p.name} ${p.area} ${p.goodFor.join(" ")} ${p.why} ${p.address || ""}`.toLowerCase();
       if (!hay.includes(q.trim().toLowerCase())) return false;
     }
     return true;

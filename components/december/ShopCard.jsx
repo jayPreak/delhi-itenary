@@ -1,7 +1,7 @@
-import { MapPin, Globe, Phone, Clock, Camera } from "lucide-react";
+import { MapPin, Globe, Phone, Clock, Camera, AlertCircle } from "lucide-react";
 import { mapsSearchUrl } from "@/lib/trip";
 
-const KIND_LABEL = { market: "🛍 Market", mall: "🏬 Mall", shop: "🏷 Shop", "reel-spot": "📸 Reel spot" };
+const KIND_LABEL = { market: "🛍 Market", mall: "🏬 Mall", shop: "🏷 Shop", "reel-spot": "📸 Reel spot", event: "🎄 December pop-up" };
 
 const linkCls =
   "inline-flex items-center gap-1.5 rounded-full border border-line bg-surface-2 px-3 py-1.5 text-xs font-semibold text-ink-2 transition-colors hover:border-rose-deep/40 hover:text-rose-deep";
@@ -21,7 +21,13 @@ export default function ShopCard({ place }) {
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-3">
         <span>📍 {p.area}</span>
         <span className="font-semibold text-ink-2">{p.priceLevel}</span>
+        {p.status === "check first" && (
+          <span className="inline-flex items-center gap-1 rounded-full bg-gold/20 px-2 py-0.5 text-[10.5px] font-semibold text-ink-2">
+            <AlertCircle size={11} /> Check first
+          </span>
+        )}
       </div>
+      {p.address && <p className="text-xs text-ink-3">{p.address}</p>}
 
       <div className="flex flex-wrap gap-1">
         {p.goodFor.map((t) => (
@@ -47,6 +53,7 @@ export default function ShopCard({ place }) {
           <Clock size={12} className="mt-0.5 shrink-0" /> {p.hours}
         </p>
       )}
+      {p.weeklyOff && <p className="text-xs text-ink-3">🚪 Weekly off: {p.weeklyOff}</p>}
 
       <div className="mt-auto flex flex-wrap gap-1.5 pt-1">
         <a href={p.mapsUrl || mapsSearchUrl(p.name, p.area)} target="_blank" rel="noopener noreferrer" className={linkCls}>
