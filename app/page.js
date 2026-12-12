@@ -4,6 +4,7 @@ import ItinerarySection from "@/components/ItinerarySection";
 import SavedPlacesSection from "@/components/SavedPlacesSection";
 import SectionDivider from "@/components/SectionDivider";
 import MapFab from "@/components/MapFab";
+import DecemberLink from "@/components/DecemberLink";
 
 export default function Home() {
   return (
@@ -13,6 +14,7 @@ export default function Home() {
         <Hero />
         <SectionDivider emoji="✦ ❤ ✦" />
         <ItinerarySection />
+        <DecemberLink />
         <SectionDivider emoji="✦ ❤ ✦" />
         <SavedPlacesSection />
         <footer className="mx-auto max-w-2xl px-6 pt-6 pb-4 text-center text-xs text-ink-3">
