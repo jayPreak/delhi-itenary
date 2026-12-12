@@ -1,7 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { Search } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Search, SlidersHorizontal } from "lucide-react";
 import ShopCard from "./ShopCard";
 
 const KINDS = [
@@ -17,6 +17,21 @@ export default function ShoppingGuide({ places, meta }) {
   const [kind, setKind] = useState("all");
   const [tag, setTag] = useState("all");
   const [q, setQ] = useState("");
+  const filtersRef = useRef(null);
+  const [filtersOut, setFiltersOut] = useState(false);
+
+  useEffect(() => {
+    const el = filtersRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(
+      ([e]) => setFiltersOut(!e.isIntersecting && e.boundingClientRect.top < 0),
+      { rootMargin: "-64px 0px 0px 0px" }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  const filterCount = (kind !== "all" ? 1 : 0) + (tag !== "all" ? 1 : 0) + (q.trim() ? 1 : 0);
 
   const tags = useMemo(() => {
     const counts = new Map();
@@ -35,7 +50,7 @@ export default function ShoppingGuide({ places, meta }) {
   });
 
   const chip = (active) =>
-    `rounded-full border px-3 py-1 text-xs font-semibold whitespace-nowrap transition-colors ${
+    `inline-flex min-h-11 items-center rounded-full border px-3.5 py-2 text-[13px] font-semibold whitespace-nowrap transition-colors ${
       active ? "border-rose-deep/40 bg-rose-deep/15 text-rose-deep" : "border-line bg-surface text-ink-2 hover:bg-surface-2"
     }`;
 
@@ -47,24 +62,24 @@ export default function ShoppingGuide({ places, meta }) {
         <p className="mx-auto mt-2 max-w-lg text-sm text-ink-2">{meta.intro}</p>
       </div>
 
-      <div className="mb-6 space-y-3">
+      <div ref={filtersRef} className="mb-6 scroll-mt-20 space-y-3">
         <label className="flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-2 shadow-soft">
           <Search size={15} className="text-ink-3" />
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Search a place, area or thing (boots, sarees…)"
-            className="w-full bg-transparent text-sm text-ink outline-none placeholder:text-ink-3"
+            className="w-full bg-transparent text-base text-ink outline-none placeholder:text-ink-3 sm:text-sm"
           />
         </label>
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap gap-2">
           {KINDS.map((k) => (
             <button key={k.key} onClick={() => setKind(k.key)} className={chip(kind === k.key)}>
               {k.label}
             </button>
           ))}
         </div>
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap gap-2">
           <button onClick={() => setTag("all")} className={chip(tag === "all")}>
             All types
           </button>
@@ -74,7 +89,7 @@ export default function ShoppingGuide({ places, meta }) {
             </button>
           ))}
         </div>
-        <p className="text-xs text-ink-3">
+        <p className="text-[13px] text-ink-2">
           {shown.length} of {places.length} places · ₹ = budget, ₹₹ = mid, ₹₹₹ = premium, ₹₹₹₹ = luxury
         </p>
       </div>
@@ -84,7 +99,21 @@ export default function ShoppingGuide({ places, meta }) {
           <ShopCard key={p.id} place={p} />
         ))}
       </div>
-      {!shown.length && <p className="py-10 text-center text-sm text-ink-3">Nothing matches that filter.</p>}
+      {!shown.length && <p className="py-10 text-center text-sm text-ink-2">Nothing matches that filter.</p>}
+
+      {filtersOut && (
+        <button
+          type="button"
+          onClick={() => filtersRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })}
+          className="fixed right-4 bottom-5 z-40 inline-flex min-h-12 items-center gap-2 rounded-full bg-rose-deep px-5 text-sm font-semibold text-white shadow-lift transition-transform active:scale-95 sm:right-6 sm:bottom-6"
+          style={{ marginBottom: "env(safe-area-inset-bottom)" }}
+        >
+          <SlidersHorizontal size={16} /> Filters
+          {filterCount > 0 && (
+            <span className="rounded-full bg-white/25 px-1.5 text-xs">{filterCount}</span>
+          )}
+        </button>
+      )}
     </section>
   );
 }

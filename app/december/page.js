@@ -53,8 +53,8 @@ export default function DecemberPage() {
         <SectionDivider emoji="✦ 🛍 ✦" />
         <ShoppingGuide places={SHOPPING_PLACES} meta={SHOPPING_META} />
 
-        <footer className="mx-auto max-w-2xl px-6 pt-6 pb-4 text-center text-xs text-ink-3">
-          Prices, hours and weekly off days change check before you go. Winter 2026 edition. 🌸
+        <footer className="mx-auto max-w-2xl px-6 pt-6 pb-4 text-center text-xs text-ink-2">
+          Prices, hours and weekly off days change, so check before you go. Winter 2026 edition. 🌸
         </footer>
       </main>
     </>
