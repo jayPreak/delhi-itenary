@@ -2,7 +2,7 @@ import { ArrowLeft, Heart } from "lucide-react";
 import Link from "next/link";
 import ThemeToggle from "@/components/ThemeToggle";
 import RouteExplorer from "@/components/december/RouteExplorer";
-import { ROUTE_DAYS, ROUTE_HOME, ROUTE_NOTES } from "@/lib/decemberRoute";
+import { ROUTE_DAYS, ROUTE_HOME, ROUTE_NOTES, ROUTE_PLACE_COUNT } from "@/lib/decemberRoute";
 
 export const metadata = {
   title: "December route map | Jayesh ❤️ Ishita",
@@ -36,7 +36,7 @@ export default function DecemberMapPage() {
             The markets on our list plus the India Biennale&apos;26 venues, grouped so each day runs one way across the city.
           </p>
         </section>
-        <RouteExplorer days={ROUTE_DAYS} home={ROUTE_HOME} notes={ROUTE_NOTES} />
+        <RouteExplorer days={ROUTE_DAYS} home={ROUTE_HOME} notes={ROUTE_NOTES} placeCount={ROUTE_PLACE_COUNT} />
       </main>
     </>
   );

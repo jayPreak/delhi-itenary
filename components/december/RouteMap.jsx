@@ -3,14 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import "leaflet/dist/leaflet.css";
 
-const TILES = {
-  light: "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",
-  dark: "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
-};
-const ATTRIBUTION =
-  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>';
-
-const isDark = () => document.documentElement.classList.contains("dark");
+// Standard OpenStreetMap tiles. Dark mode darkens them with a CSS filter (see .route-tiles in globals.css).
+const TILES = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+const ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 
 function pinHtml(label, color, active) {
   const size = active ? 34 : 28;
@@ -47,19 +42,16 @@ export default function RouteMap({ days, home, visible, selected, onSelect }) {
       const map = L.map(boxRef.current, { zoomControl: true, scrollWheelZoom: false });
       map.attributionControl.setPrefix(false);
       s.map = map;
-      s.tiles = L.tileLayer(isDark() ? TILES.dark : TILES.light, {
+      s.tiles = L.tileLayer(TILES, {
         attribution: ATTRIBUTION,
-        subdomains: "abcd",
         maxZoom: 19,
+        className: "route-tiles",
       }).addTo(map);
       map.setView([home.lat, home.lng], 11);
       setReady(true);
     });
-    const onTheme = () => s.tiles && s.tiles.setUrl(isDark() ? TILES.dark : TILES.light);
-    window.addEventListener("theme-changed", onTheme);
     return () => {
       cancelled = true;
-      window.removeEventListener("theme-changed", onTheme);
       if (s.map) {
         s.map.remove();
         s.map = null;
