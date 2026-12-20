@@ -27,6 +27,7 @@ export default function RouteExplorer({ days: rawDays, home, notes, placeCount }
   const [active, setActive] = useState("all");
   const [selected, setSelected] = useState(null);
   const listRef = useRef(null);
+  const topRef = useRef(null);
 
   // Open on a day from the URL hash (#day-2), and keep the hash in step.
   useEffect(() => {
@@ -47,6 +48,12 @@ export default function RouteExplorer({ days: rawDays, home, notes, placeCount }
     setSelected(null);
     const url = id === "all" ? window.location.pathname : `#${id}`;
     window.history.replaceState(null, "", url);
+    // If you're scrolled down the list, jump back to the start of the new day.
+    const el = topRef.current;
+    if (el) {
+      const y = el.getBoundingClientRect().top + window.scrollY - 60;
+      if (window.scrollY > y) window.scrollTo({ top: y });
+    }
   };
 
   const visible = useMemo(() => (active === "all" ? days.map((d) => d.id) : [active]), [active, days]);
@@ -69,7 +76,7 @@ export default function RouteExplorer({ days: rawDays, home, notes, placeCount }
     }`;
 
   return (
-    <div className="mx-auto max-w-6xl px-4 sm:px-6">
+    <div ref={topRef} className="mx-auto max-w-6xl px-4 sm:px-6">
       <div
         role="group"
         aria-label="Choose a day"
