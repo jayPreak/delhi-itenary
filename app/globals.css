@@ -171,3 +171,8 @@ body {
   background: rgba(239, 157, 176, 0.22);
   border-color: rgba(239, 157, 176, 0.18);
 }
+
+/* Route map (December): darken the OpenStreetMap tiles in dark mode */
+.dark .route-tiles {
+  filter: invert(1) hue-rotate(180deg) brightness(0.92) contrast(0.9);
+}

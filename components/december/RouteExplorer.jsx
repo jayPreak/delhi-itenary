@@ -22,7 +22,7 @@ function withNumbers(days) {
   });
 }
 
-export default function RouteExplorer({ days: rawDays, home, notes }) {
+export default function RouteExplorer({ days: rawDays, home, notes, placeCount }) {
   const days = useMemo(() => withNumbers(rawDays), [rawDays]);
   const [active, setActive] = useState("all");
   const [selected, setSelected] = useState(null);
@@ -95,7 +95,7 @@ export default function RouteExplorer({ days: rawDays, home, notes }) {
         <div ref={listRef} className="lg:order-1">
           {active === "all" && (
             <p className="mt-2 mb-4 text-sm text-ink-2">
-              {totalStops} stops in {days.length} days, each starting at 10 AM from home in Sushant Lok 1. Tap a day to see just its route, or a stop to find it on the map.
+              {placeCount} places at {totalStops} stops in {days.length} days, each starting at 10 AM from home in Sushant Lok 1. Tap a day to see just its route, or a stop to find it on the map.
             </p>
           )}
           {shownDays.map((d) => (
