@@ -82,7 +82,8 @@ export default function RouteMap({ days, home, visible, selected, onSelect }) {
       })
         .bindTooltip(home.name, { direction: "top", offset: [0, -14] })
         .addTo(layer);
-      bounds.push(homeLL);
+      // With one day shown, fit the map to that day's stops so they aren't squeezed; home stays drawn.
+      if (visible.length > 1) bounds.push(homeLL);
 
       for (const day of days) {
         if (!visible.includes(day.id)) continue;
