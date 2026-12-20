@@ -3,6 +3,7 @@ import Link from "next/link";
 import ThemeToggle from "@/components/ThemeToggle";
 import SectionDivider from "@/components/SectionDivider";
 import ShoppingGuide from "@/components/december/ShoppingGuide";
+import RouteLink from "@/components/december/RouteLink";
 import { SHOPPING_PLACES, SHOPPING_META } from "@/lib/december";
 
 export const metadata = {
@@ -50,6 +51,7 @@ export default function DecemberPage() {
           </div>
         </section>
 
+        <RouteLink />
         <SectionDivider emoji="✦ 🛍 ✦" />
         <ShoppingGuide places={SHOPPING_PLACES} meta={SHOPPING_META} />
 
