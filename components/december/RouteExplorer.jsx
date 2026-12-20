@@ -4,6 +4,28 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { MapPin, Clock, AlertCircle, Navigation, UtensilsCrossed } from "lucide-react";
 import RouteMap from "./RouteMap";
 
+const MODE = {
+  walk: { label: "🚶 Walk", cls: "bg-sage/20 text-ink-2" },
+  metro: { label: "🚇 Metro", cls: "bg-sky/25 text-ink-2" },
+  auto: { label: "🛺 Auto", cls: "bg-gold/25 text-ink-2" },
+  cab: { label: "🚕 Cab", cls: "bg-peach/25 text-ink-2" },
+};
+
+function Leg({ mode, text }) {
+  return (
+    <p className="mb-2 flex items-start gap-1.5 text-[13px] text-ink-2">
+      {MODE[mode] ? (
+        <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap ${MODE[mode].cls}`}>
+          {MODE[mode].label}
+        </span>
+      ) : (
+        <Navigation size={13} className="mt-0.5 shrink-0 text-ink-3" />
+      )}
+      <span>{text}</span>
+    </p>
+  );
+}
+
 const KIND = {
   biennale: { label: "Biennale", cls: "bg-lavender/20 text-lavender-deep" },
   market: { label: "Shopping", cls: "bg-rose/15 text-rose-deep" },
@@ -127,11 +149,7 @@ export default function RouteExplorer({ days: rawDays, home, notes, placeCount }
                 </li>
                 {d.stops.map((s) => (
                   <li key={s.key} className="relative pb-4">
-                    {s.leg && (
-                      <p className="mb-2 flex items-start gap-1.5 text-[13px] text-ink-2">
-                        <Navigation size={13} className="mt-0.5 shrink-0 text-ink-3" /> {s.leg}
-                      </p>
-                    )}
+                    {s.leg && <Leg mode={s.mode} text={s.leg} />}
                     {s.n ? (
                       <span
                         className="absolute -left-[35px] flex h-7 w-7 items-center justify-center rounded-full border-2 border-bg text-xs font-bold text-white"
@@ -195,6 +213,18 @@ export default function RouteExplorer({ days: rawDays, home, notes, placeCount }
                     )}
                   </li>
                 ))}
+                {d.homeLeg && (
+                  <li className="relative pb-1">
+                    <span
+                      className="absolute -left-[31px] flex h-5 w-5 items-center justify-center rounded bg-ink text-[10px]"
+                      aria-hidden="true"
+                    >
+                      🏠
+                    </span>
+                    <p className="mb-1 text-sm font-semibold text-ink-2">Back home</p>
+                    <Leg mode={d.homeLeg.mode} text={d.homeLeg.text} />
+                  </li>
+                )}
               </ol>
             </section>
           ))}
