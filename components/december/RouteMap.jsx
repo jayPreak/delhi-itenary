@@ -14,11 +14,32 @@ function pinHtml(label, color, active) {
   }px/1 var(--font-jakarta),system-ui,sans-serif;border:2.5px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.35)">${label}</span>`;
 }
 
+// A hollow pin for an "if you're nearby" stop.
+function extraHtml(color, active) {
+  const size = active ? 30 : 22;
+  return `<span style="display:flex;align-items:center;justify-content:center;width:${size}px;height:${size}px;border-radius:999px;background:#fff;color:${color};font:800 ${
+    active ? 16 : 14
+  }px/1 system-ui,sans-serif;border:2.5px dashed ${color};box-shadow:0 1px 5px rgba(0,0,0,.3)">+</span>`;
+}
+
+function iconFor(L, v, on) {
+  if (v.extra) {
+    const size = on ? 30 : 22;
+    return L.divIcon({ html: extraHtml(v.color, on), className: "", iconSize: [size, size], iconAnchor: [size / 2, size / 2] });
+  }
+  return L.divIcon({
+    html: pinHtml(v.n, v.color, on),
+    className: "",
+    iconSize: on ? [34, 34] : [28, 28],
+    iconAnchor: on ? [17, 17] : [14, 14],
+  });
+}
+
 function homeHtml() {
   return `<span style="display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:10px;background:#3a2e2c;color:#fff;font-size:15px;border:2.5px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.35)">🏠</span>`;
 }
 
-// days: [{ id, color, points: [{ key, n, name, time, lat, lng }] }]
+// days: [{ id, color, points: [{ key, n, name, time, lat, lng }], extras: [{ key, name, lat, lng }] }]
 // visible: array of day ids to draw. selected: point key or null.
 export default function RouteMap({ days, home, visible, selected, onSelect }) {
   const boxRef = useRef(null);
@@ -117,6 +138,24 @@ export default function RouteMap({ days, home, visible, selected, onSelect }) {
           m.addTo(layer);
           s.markers.set(p.key, { marker: m, color: day.color, n: p.n });
         }
+
+        // "If you're nearby" stops: hollow pins, off the day's line.
+        for (const p of day.extras || []) {
+          const ll = [p.lat, p.lng];
+          bounds.push(ll);
+          const v = { color: day.color, extra: true };
+          const m = L.marker(ll, { icon: iconFor(L, v, false), title: p.name, riseOnHover: true });
+          const tip = document.createElement("div");
+          const b = document.createElement("b");
+          b.textContent = p.name;
+          const t = document.createElement("div");
+          t.textContent = `${day.label} · if you're nearby`;
+          tip.append(b, t);
+          m.bindPopup(tip, { closeButton: false, offset: [0, -8] });
+          m.on("click", () => onSelectRef.current?.(p.key));
+          m.addTo(layer);
+          s.markers.set(p.key, { ...v, marker: m });
+        }
       }
       layer.addTo(map);
       s.layer = layer;
@@ -134,14 +173,7 @@ export default function RouteMap({ days, home, visible, selected, onSelect }) {
     const setActive = (k, on) => {
       const v = s.markers.get(k);
       if (!v) return;
-      v.marker.setIcon(
-        L.divIcon({
-          html: pinHtml(v.n, v.color, on),
-          className: "",
-          iconSize: on ? [34, 34] : [28, 28],
-          iconAnchor: on ? [17, 17] : [14, 14],
-        })
-      );
+      v.marker.setIcon(iconFor(L, v, on));
       v.marker.setZIndexOffset(on ? 1000 : 0);
     };
     if (activeRef.current && activeRef.current !== key) setActive(activeRef.current, false);

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { MapPin, Clock, AlertCircle, Navigation, UtensilsCrossed } from "lucide-react";
+import { MapPin, Clock, AlertCircle, Navigation, UtensilsCrossed, Plus } from "lucide-react";
 import RouteMap from "./RouteMap";
 
 const MODE = {
@@ -32,15 +32,16 @@ const KIND = {
   visit: { label: "Visit", cls: "bg-sky/20 text-ink-2" },
 };
 
-// Number every stop that has a pin, day by day, and give it a stable key.
+// Number every fixed stop that has a pin, day by day, and give each stop a stable key.
+// "If you're nearby" stops (optional) keep their pin but get no number and stay off the day's line.
 function withNumbers(days) {
   return days.map((d) => {
     let n = 0;
     const stops = d.stops.map((s, i) => {
       const hasPin = typeof s.lat === "number" && typeof s.lng === "number";
-      return { ...s, key: `${d.id}-${i}`, n: hasPin ? ++n : null };
+      return { ...s, key: `${d.id}-${i}`, hasPin, n: hasPin && !s.optional ? ++n : null };
     });
-    return { ...d, stops, points: stops.filter((s) => s.n) };
+    return { ...d, stops, points: stops.filter((s) => s.n), extras: stops.filter((s) => s.optional && s.hasPin) };
   });
 }
 
@@ -80,11 +81,12 @@ export default function RouteExplorer({ days: rawDays, home, notes, placeCount }
 
   const visible = useMemo(() => (active === "all" ? days.map((d) => d.id) : [active]), [active, days]);
   const mapDays = useMemo(
-    () => days.map((d) => ({ id: d.id, label: d.label, color: d.color, points: d.points })),
+    () => days.map((d) => ({ id: d.id, label: d.label, color: d.color, points: d.points, extras: d.extras })),
     [days]
   );
   const shownDays = days.filter((d) => visible.includes(d.id));
   const totalStops = days.reduce((a, d) => a + d.points.length, 0);
+  const totalExtras = days.reduce((a, d) => a + d.extras.length, 0);
 
   const selectFromMap = useCallback((key) => {
     setSelected(key);
@@ -124,7 +126,8 @@ export default function RouteExplorer({ days: rawDays, home, notes, placeCount }
         <div ref={listRef} className="lg:order-1">
           {active === "all" && (
             <p className="mt-2 mb-4 text-sm text-ink-2">
-              {placeCount} places at {totalStops} stops in {days.length} days, each starting at 10 AM from home in Sushant Lok 1. Tap a day to see just its route, or a stop to find it on the map.
+              {placeCount} places at {totalStops} stops in {days.length} days, each starting at 10 AM from home in Sushant Lok 1
+              {totalExtras > 0 && `, plus ${totalExtras} biennale venues to add if you're nearby`}. Tap a day to see just its route, or a stop to find it on the map.
             </p>
           )}
           {shownDays.map((d) => (
@@ -150,7 +153,15 @@ export default function RouteExplorer({ days: rawDays, home, notes, placeCount }
                 {d.stops.map((s) => (
                   <li key={s.key} className="relative pb-4">
                     {s.leg && <Leg mode={s.mode} text={s.leg} />}
-                    {s.n ? (
+                    {s.optional ? (
+                      <span
+                        className="absolute -left-[31px] flex h-5 w-5 items-center justify-center rounded-full border-2 border-dashed bg-bg"
+                        style={{ borderColor: d.color, color: d.color }}
+                        aria-hidden="true"
+                      >
+                        <Plus size={11} strokeWidth={3} />
+                      </span>
+                    ) : s.n ? (
                       <span
                         className="absolute -left-[35px] flex h-7 w-7 items-center justify-center rounded-full border-2 border-bg text-xs font-bold text-white"
                         style={{ background: d.color, top: s.leg ? "auto" : 0 }}
@@ -166,12 +177,12 @@ export default function RouteExplorer({ days: rawDays, home, notes, placeCount }
                         <UtensilsCrossed size={11} />
                       </span>
                     )}
-                    {s.n ? (
+                    {s.n || s.optional ? (
                       <article
                         id={`stop-${s.key}`}
-                        className={`scroll-mt-[calc(148px+max(42svh,260px))] [@media(max-height:560px)]:scroll-mt-[136px] rounded-2xl border bg-surface p-4 shadow-soft transition-colors lg:scroll-mt-32 ${
-                          selected === s.key ? "border-rose-deep/60 ring-2 ring-rose-deep/25" : "border-line"
-                        }`}
+                        className={`scroll-mt-[calc(148px+max(42svh,260px))] [@media(max-height:560px)]:scroll-mt-[136px] rounded-2xl border p-4 transition-colors lg:scroll-mt-32 ${
+                          s.optional ? "border-dashed bg-surface/60" : "bg-surface shadow-soft"
+                        } ${selected === s.key ? "border-rose-deep/60 ring-2 ring-rose-deep/25" : "border-line"}`}
                       >
                         <button
                           type="button"
@@ -179,9 +190,15 @@ export default function RouteExplorer({ days: rawDays, home, notes, placeCount }
                           className="block w-full text-left"
                         >
                           <span className="sr-only">Show on the map: </span>
-                          <span className="flex items-center gap-1.5 text-[13px] font-semibold text-ink-2">
-                            <Clock size={13} /> {s.time}
-                          </span>
+                          {s.optional ? (
+                            <span className="flex items-center gap-1.5 text-[13px] font-semibold text-ink-2">
+                              <Plus size={13} /> If you&apos;re nearby
+                            </span>
+                          ) : (
+                            <span className="flex items-center gap-1.5 text-[13px] font-semibold text-ink-2">
+                              <Clock size={13} /> {s.time}
+                            </span>
+                          )}
                           <span className="mt-1 flex items-start justify-between gap-2">
                             <span className="font-display text-lg leading-snug font-semibold text-ink">{s.name}</span>
                             {KIND[s.kind] && (
