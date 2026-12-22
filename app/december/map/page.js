@@ -30,10 +30,10 @@ export default function DecemberMapPage() {
       <main className="pb-16">
         <section className="mx-auto max-w-6xl px-4 pt-6 pb-2 sm:px-6">
           <h1 className="font-display text-3xl leading-tight font-semibold text-ink sm:text-4xl">
-            Every market and biennale venue in 4 days
+            Every market and our top biennale venues in {ROUTE_DAYS.length} days
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-ink-2 sm:text-base">
-            The markets on our list plus the India Biennale&apos;26 venues, grouped so each day runs one way across the city.
+            The markets on our list plus the India Biennale&apos;26 venues we ranked highest, grouped so each day runs one way across the city.
           </p>
         </section>
         <RouteExplorer days={ROUTE_DAYS} home={ROUTE_HOME} notes={ROUTE_NOTES} placeCount={ROUTE_PLACE_COUNT} />
