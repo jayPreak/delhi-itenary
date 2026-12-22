@@ -179,7 +179,10 @@ export default function RouteMap({ days, home, visible, selected, onSelect }) {
     if (activeRef.current && activeRef.current !== key) setActive(activeRef.current, false);
     activeRef.current = null;
     const v = key ? s.markers.get(key) : null;
-    if (!v) return;
+    if (!v) {
+      map.closePopup();
+      return;
+    }
     setActive(key, true);
     activeRef.current = key;
     if (fly) map.flyTo(v.marker.getLatLng(), Math.max(map.getZoom(), 14), { duration: 0.6 });
