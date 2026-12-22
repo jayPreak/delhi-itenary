@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { MapPin, Clock, AlertCircle, Navigation, UtensilsCrossed, Plus } from "lucide-react";
+import { MapPin, Clock, AlertCircle, Navigation, UtensilsCrossed, Plus, Sparkles } from "lucide-react";
 import RouteMap from "./RouteMap";
 
 const MODE = {
@@ -126,8 +126,8 @@ export default function RouteExplorer({ days: rawDays, home, notes, placeCount }
         <div ref={listRef} className="lg:order-1">
           {active === "all" && (
             <p className="mt-2 mb-4 text-sm text-ink-2">
-              {placeCount} places at {totalStops} stops in {days.length} days, each starting at 10 AM from home in Sushant Lok 1
-              {totalExtras > 0 && `, plus ${totalExtras} biennale venues to add if you're nearby`}. Tap a day to see just its route, or a stop to find it on the map.
+              {placeCount} places at {totalStops} stops
+              {totalExtras > 0 && `, plus ${totalExtras} more to add if you're nearby`}. Route days start at 10 AM from Sector 43, Gurugram. Tap a day to see just its plan, or a stop to find it on the map.
             </p>
           )}
           {shownDays.map((d) => (
@@ -148,7 +148,7 @@ export default function RouteExplorer({ days: rawDays, home, notes, placeCount }
                   <span className="absolute -left-[9px] flex h-4 w-4 items-center justify-center rounded bg-ink text-[9px]" aria-hidden="true">
                     🏠
                   </span>
-                  Leave home at 10:00 AM
+                  {d.start || "Start at 10:00 AM from Sector 43"}
                 </li>
                 {d.stops.map((s) => (
                   <li key={s.key} className="relative pb-4">
@@ -174,7 +174,7 @@ export default function RouteExplorer({ days: rawDays, home, notes, placeCount }
                         className="absolute -left-[31px] flex h-5 w-5 items-center justify-center rounded-full border border-line bg-surface text-ink-3"
                         aria-hidden="true"
                       >
-                        <UtensilsCrossed size={11} />
+                        {s.kind === "slot" ? <Sparkles size={11} /> : <UtensilsCrossed size={11} />}
                       </span>
                     )}
                     {s.n || s.optional ? (
@@ -224,9 +224,12 @@ export default function RouteExplorer({ days: rawDays, home, notes, placeCount }
                         </a>
                       </article>
                     ) : (
-                      <p className="pt-0.5 text-sm font-semibold text-ink-2">
-                        {s.time} · {s.name}
-                      </p>
+                      <div className={s.kind === "slot" ? "rounded-2xl border border-dashed border-line px-4 py-3" : ""}>
+                        <p className="pt-0.5 text-sm font-semibold text-ink-2">
+                          {s.time} · {s.name}
+                        </p>
+                        {s.note && <p className="mt-1 text-sm leading-relaxed text-ink-2">{s.note}</p>}
+                      </div>
                     )}
                   </li>
                 ))}
