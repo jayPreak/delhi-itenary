@@ -6,8 +6,8 @@ import ShopCard from "./ShopCard";
 
 const KINDS = [
   { key: "all", label: "Everything" },
+  { key: "insta", label: "📱 Instagram finds" },
   { key: "market", label: "🛍 Markets" },
-  { key: "mall", label: "🏬 Malls" },
   { key: "shop", label: "🏷 Shops" },
   { key: "reel-spot", label: "📸 Reel spots" },
   { key: "event", label: "🎄 December pop-ups" },
@@ -40,7 +40,7 @@ export default function ShoppingGuide({ places, meta }) {
   }, [places]);
 
   const shown = places.filter((p) => {
-    if (kind !== "all" && p.kind !== kind) return false;
+    if (kind === "insta" ? !p.instaFind : kind !== "all" && p.kind !== kind) return false;
     if (tag !== "all" && !p.goodFor.includes(tag)) return false;
     if (q.trim()) {
       const hay = `${p.name} ${p.area} ${p.goodFor.join(" ")} ${p.why} ${p.address || ""}`.toLowerCase();

@@ -21,6 +21,11 @@ export default function ShopCard({ place }) {
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-ink-2">
         <span>📍 {p.area}</span>
         <span className="font-semibold text-ink-2">{p.priceLevel}</span>
+        {p.instaFind && (
+          <span className="inline-flex items-center gap-1 rounded-full bg-rose/15 px-2 py-0.5 text-xs font-semibold text-rose-deep">
+            📱 Insta find
+          </span>
+        )}
         {p.status === "check first" && (
           <span className="inline-flex items-center gap-1 rounded-full bg-gold/20 px-2 py-0.5 text-xs font-semibold text-ink-2">
             <AlertCircle size={11} /> Check first
