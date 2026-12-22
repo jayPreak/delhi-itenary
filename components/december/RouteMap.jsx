@@ -108,16 +108,18 @@ export default function RouteMap({ days, home, visible, selected, onSelect }) {
 
       for (const day of days) {
         if (!visible.includes(day.id)) continue;
-        const path = [homeLL, ...day.points.map((p) => [p.lat, p.lng])];
-        L.polyline(path, { color: day.color, weight: 4, opacity: 0.85, lineJoin: "round" }).addTo(layer);
-        // Dashed line back home at the end of the day.
-        const last = day.points[day.points.length - 1];
-        L.polyline([[last.lat, last.lng], homeLL], {
-          color: day.color,
-          weight: 3,
-          opacity: 0.6,
-          dashArray: "6 8",
-        }).addTo(layer);
+        if (day.points.length) {
+          const path = [homeLL, ...day.points.map((p) => [p.lat, p.lng])];
+          L.polyline(path, { color: day.color, weight: 4, opacity: 0.85, lineJoin: "round" }).addTo(layer);
+          // Dashed line back to the start at the end of the day.
+          const last = day.points[day.points.length - 1];
+          L.polyline([[last.lat, last.lng], homeLL], {
+            color: day.color,
+            weight: 3,
+            opacity: 0.6,
+            dashArray: "6 8",
+          }).addTo(layer);
+        }
 
         for (const p of day.points) {
           const ll = [p.lat, p.lng];
@@ -160,7 +162,10 @@ export default function RouteMap({ days, home, visible, selected, onSelect }) {
       layer.addTo(map);
       s.layer = layer;
       map.invalidateSize();
+      // A day with one pin or none (an open evening) centres on that pin, or on the start.
       if (bounds.length > 1) map.fitBounds(bounds, { padding: [28, 28], maxZoom: 14 });
+      else if (bounds.length === 1) map.setView(bounds[0], 13);
+      else map.setView(homeLL, 12);
       highlight(selectedRef.current, false);
     }
   }, [ready, days, home, visible]);
