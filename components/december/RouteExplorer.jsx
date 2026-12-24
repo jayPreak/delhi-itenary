@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { MapPin, Clock, AlertCircle, Navigation, UtensilsCrossed, Plus, Sparkles } from "lucide-react";
+import { MapPin, Clock, AlertCircle, Navigation, UtensilsCrossed, Plus, Sparkles, CirclePlay } from "lucide-react";
 import RouteMap from "./RouteMap";
 
 const MODE = {
@@ -30,7 +30,29 @@ const KIND = {
   biennale: { label: "Biennale", cls: "bg-lavender/20 text-lavender-deep" },
   market: { label: "Shopping", cls: "bg-rose/15 text-rose-deep" },
   visit: { label: "Visit", cls: "bg-sky/20 text-ink-2" },
+  food: { label: "Food", cls: "bg-peach/25 text-ink-2" },
+  bar: { label: "Bar", cls: "bg-gold/25 text-ink-2" },
 };
+
+// Links to the saved Instagram reel or post for a place.
+export function Reels({ reels }) {
+  if (!reels?.length) return null;
+  return (
+    <span className="mt-2 flex flex-wrap gap-1.5">
+      {reels.map((r) => (
+        <a
+          key={r.url}
+          href={r.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex min-h-9 items-center gap-1 rounded-full border border-line bg-surface-2 px-3 py-1 text-[12px] font-semibold text-ink-2 transition-colors hover:border-rose-deep/40 hover:text-rose-deep"
+        >
+          <CirclePlay size={12} /> {r.label}
+        </a>
+      ))}
+    </span>
+  );
+}
 
 // Number every fixed stop that has a pin, day by day, and give each stop a stable key.
 // "If you're nearby" stops (optional) keep their pin but get no number and stay off the day's line.
@@ -214,6 +236,7 @@ export default function RouteExplorer({ days: rawDays, home, notes, placeCount }
                             </span>
                           )}
                         </button>
+                        <Reels reels={s.reels} />
                         <a
                           href={s.maps}
                           target="_blank"
@@ -229,6 +252,7 @@ export default function RouteExplorer({ days: rawDays, home, notes, placeCount }
                           {s.time} · {s.name}
                         </p>
                         {s.note && <p className="mt-1 text-sm leading-relaxed text-ink-2">{s.note}</p>}
+                        <Reels reels={s.reels} />
                       </div>
                     )}
                   </li>
