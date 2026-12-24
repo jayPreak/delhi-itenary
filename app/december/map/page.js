@@ -2,7 +2,9 @@ import { ArrowLeft, Heart } from "lucide-react";
 import Link from "next/link";
 import ThemeToggle from "@/components/ThemeToggle";
 import RouteExplorer from "@/components/december/RouteExplorer";
+import SavedPlaces from "@/components/december/SavedPlaces";
 import { ROUTE_DAYS, ROUTE_HOME, ROUTE_NOTES, ROUTE_PLACE_COUNT } from "@/lib/decemberRoute";
+import { SAVED_AREAS, SAVED_PLACES, SAVED_TAGS } from "@/lib/decemberSaved";
 
 export const metadata = {
   title: "December plan, day by day",
@@ -37,6 +39,7 @@ export default function DecemberMapPage() {
           </p>
         </section>
         <RouteExplorer days={ROUTE_DAYS} home={ROUTE_HOME} notes={ROUTE_NOTES} placeCount={ROUTE_PLACE_COUNT} />
+        <SavedPlaces places={SAVED_PLACES} tags={SAVED_TAGS} areas={SAVED_AREAS} />
       </main>
     </>
   );
