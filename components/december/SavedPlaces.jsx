@@ -54,7 +54,7 @@ export default function SavedPlaces({ places, tags, areas }) {
         Everything else we saved
       </h2>
       <p className="mt-1 max-w-2xl text-sm text-ink-2">
-        {places.length} places from our saved reels that aren&apos;t on a day above, in case we want to go. Filter by what you feel like eating, or by area.
+        {`${places.length} places from our saved reels that aren't on a day above, in case we want to go. Filter by what you feel like eating, or by area.`}
       </p>
 
       <div role="group" aria-label="Filter by type" className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:-mx-6 sm:px-6">
